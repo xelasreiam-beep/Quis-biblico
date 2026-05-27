@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Bíblico: Rumo aos 100 Pontos</title>
+    <style>
+        :root {
+            --primary-color: #2b5876;
+            --primary-light: #4e4376;
+            --right-color: #2e7d32;
+            --wrong-color: #c62828;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 550px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: #2b5876;
+            margin-bottom: 5px;
+        }
+
+        .phase-badge {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-box {
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .progress-container {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            width: 100%;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4caf50, #2e7d32);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-section {
+            margin-bottom: 20px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.5;
+            color: #111;
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-choice {
+            border: none;
+            border-radius: 15px;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn-choice:active {
+            transform: scale(0.97);
+        }
+
+        .btn-true {
+            background-color: #4caf50;
+        }
+
+        .btn-false {
+            background-color: #f44336;
+        }
+
+        .btn-choice:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-choice.correct-blink {
+            background-color: var(--right-color) !important;
+            border: 3px solid #fff;
+        }
+
+        .btn-choice.incorrect-blink {
+            background-color: var(--wrong-color) !important;
+            border: 3px solid #fff;
+        }
+
+        .feedback-card {
+            background-color: #fff9c4;
+            border-left: 5px solid #fbc02d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .feedback-card.correct-feed {
+            background-color: #e8f5e9;
+            border-left-color: var(--right-color);
+            color: #1b5e20;
+        }
+
+        .feedback-card.wrong-feed {
+            background-color: #ffebee;
+            border-left-color: var(--wrong-color);
+            color: #b71c1c;
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Tela de Fim */
+        .end-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .end-screen h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .final-score-box {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--right-color);
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background-color: #fbc02d;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+
+        .restart-btn:hover {
+            background-color: #f9a825;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Adaptações para celular */
+        @media (max-width: 480px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            h1 { font-size: 1.3rem; }
+            .question-text { font-size: 1.05rem; }
+            .btn-choice { padding: 15px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Tela Ativa do Jogo -->
+        <div id="game-view">
+            <header>
+                <div class="phase-badge" id="phase-lbl">Fase 1 de 20</div>
+                <h1>Desafio Bíblico</h1>
+                <div class="progress-container">
+                    <div class="progress-bar" id="p-bar"></div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">Pontuação<span id="score-lbl">0 / 100</span></div>
+                    <div class="stat-box">Precisão<span id="percent-lbl">0%</span></div>
+                </div>
+            </header>
+
+            <main>
+                <div class="question-section">
+                    <p class="question-text" id="q-text">Carregando enigma sagrado...</p>
+                </div>
+
+                <div class="buttons-container">
+                    <button class="btn-choice btn-true" id="btn-t" onclick="answer(true)">CERTO (V)</button>
+                    <button class="btn-choice btn-false" id="btn-f" onclick="answer(false)">ERRADO (F)</button>
+                </div>
+
+                <div class="feedback-card" id="feed-card">
+                    <div class="feedback-title" id="feed-title">Resultado</div>
+                    <p id="feed-text">Explicação bíblica...</p>
+                </div>
+
+                <button class="next-btn" id="btn-next" onclick="nextPhase()">Avançar para Próxima Fase</button>
+            </main>
+        </div>
+
+        <!-- Tela de Fim de Jogo -->
+        <div id="end-view" class="end-screen">
+            <h2 id="end-title">Fim da Jornada!</h2>
+            <p>Você completou as 20 fases. Sua pontuação final foi de:</p>
+            <div class="final-score-box"><span id="final-score">0</span> pts</div>
+            <p style="margin-bottom: 10px; font-weight: bold;">Aproveitamento Total: <span id="final-pct">0%</span></p>
+            <p id="end-msg" style="margin-bottom: 25px; color: #555; padding: 0 10px;"></p>
+            <button class="restart-btn" onclick="resetGame()">Reiniciar Desafio</button>
+        </div>
+    </div>
+
+    <script>
+        // Banco de Dados com exatamente 20 fases (Certo/Errado) cobrindo toda a Bíblia
+        const dbQuiz = [
+            { q: "Gênesis é o primeiro livro da Bíblia e relata a criação do mundo por Deus.", a: true, r: "Correto! Gênesis significa 'origem' ou 'início' e abre o Antigo Testamento." },
+            { q: "Moisés foi quem liderou o povo de Israel na travessia do Mar Vermelho.", a: true, r: "Correto! Sob a ordem de Deus, Moisés estendeu o cajado e o mar se abriu (Êxodo 14)." },
+            { q: "O rei Davi foi o construtor do primeiro Templo de Jerusalém.", a: false, r: "Errado! Davi juntou os materiais, mas quem construiu o templo foi seu filho, o Rei Salomão (1 Reis 6)." },
+            { q: "A arca da Aliança continha as tábuas da Lei, um pote de maná e a vara de Arão.", a: true, r: "Correto! Esses três itens sagrados eram guardados dentro da arca (Hebreus 9:4)." },
+            { q: "Sansão perdeu sua força incomum após cortar as unhas dos pés.", a: false, r: "Errado! Sua força estava ligada ao seu voto nazireu, simbolizado pelo cabelo que nunca fora cortado (Juízes 16)." },
+            { q: "O profeta Jonas foi engolido por um grande peixe após tentar fugir de ir para Nínive.", a: true, r: "Correto! Jonas tentou fugir de navio para Társis, mas acabou no ventre do peixe por 3 dias." },
+            { q: "O livro de Isaías está localizado no Novo Testamento.", a: false, r: "Errado! Isaías é um dos maiores livros proféticos do Antigo Testamento." },
+            { q: "João Batista era primo de segundo grau ou parente próximo de Jesus Cristo.", a: true, r: "Correto! Suas mães, Isabel e Maria, eram parentes próximas conforme relata Lucas 1:36." },
+            { q: "Jesus nasceu na cidade de Jerusalém, no palácio do Rei Herodes.", a: false, r: "Errado! Jesus nasceu em uma manjedoura na humilde cidade de Belém da Judeia (Mateus 2)." },
+            { q: "O primeiro milagre público registrado de Jesus foi a multiplicação dos pães.", a: false, r: "Errado! O primeiro milagre foi a transformação de água em vinho nas bodas de Caná (João 2)." },
+            { q: "Mateus, Marcos, Lucas e João são conhecidos como os livros do Pentateuco.", a: false, r: "Errado! Eles são conhecidos como os quatro Evangelhos. O Pentateuco são os 5 primeiros livros da Bíblia." },
+            { q: "O apóstolo Pedro negou conhecer Jesus por três vezes antes do galo cantar.", a: true, r: "Correto! Conforme Jesus havia profetizado na última ceia (Mateus 26:75)." },
+            { q: "Estêvão foi considerado o primeiro mártir do Cristianismo ao ser apedrejado por sua fé.", a: true, r: "Correto! Sua história e testemunho fiel estão descritos no livro de Atos, capítulo 7." },
+            { q: "O apóstolo Paulo escreveu a maioria das cartas (Epístolas) contidas no Novo Testamento.", a: true, r: "Correto! Paulo escreveu 13 cartas direcionadas a igrejas e líderes cristãos pioneiros." },
+            { q: "O Apocalipse é o último livro da Bíblia e foi escrito pelo apóstolo Judas.", a: false, r: "Errado! O Apocalipse foi escrito pelo apóstolo João enquanto estava exilado na ilha de Patmos." },
+            { q: "A história da Rainha Ester se passa durante o exílio do povo judeu na Pérsia.", a: true, r: "Correto! O livro narra como Deus usou Ester para salvar o povo judeu da destruição decretada por Hamã." },
+            { q: "Matusalém é a pessoa que menos tempo viveu em toda a narrativa bíblica do Gênesis.", a: false, r: "Errado! Ele foi o homem mais velho da Bíblia, falecendo com 969 anos (Gênesis 5:27)." },
+            { q: "O arco-íris foi o sinal da aliança que Deus fez com Noé prometendo nunca mais destruir a Terra por água.", a: true, r: "Correto! Apareceu logo após o recuo das águas do Dilúvio global (Gênesis 9:13)." },
+            { q: "Jesus foi crucificado no monte chamado Gólgota, que significa Lugar da Caveira.", a: true, r: "Correto! Registrado em João 19:17, o local ficava logo na saída dos muros de Jerusalém." },
+            { q: "A Bíblia é dividida exatamente em 50 livros no total.", a: false, r: "Errado! A Bíblia cristã padrão possui 66 livros (39 no Antigo Testamento e 27 no Novo Testamento)." }
+        ];
+
+        let currentPhase = 0;
+        let score = 0;
+        let totalAnswered = 0;
+        let correctAnswersCount = 0;
+
+        function startGame() {
+            currentPhase = 0;
+            score = 0;
+            totalAnswered = 0;
+            correctAnswersCount = 0;
+            document.getElementById('end-view').style.display = 'none';
+            document.getElementById('game-view').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            // Reset de interface
+            document.getElementById('feed-card').style.display = 'none';
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-t').disabled = false;
+            document.getElementById('btn-f').disabled = false;
+            document.getElementById('btn-t').className = "btn-choice btn-true";
+            document.getElementById('btn-f').className = "btn-choice btn-false";
+
+            // Atualização de dados
+            const qData = dbQuiz[currentPhase];
+            document.getElementById('q-text').innerText = qData.q;
+            document.getElementById('phase-lbl').innerText = `Fase ${currentPhase + 1} de ${dbQuiz.length}`;
+            
+            // Barra de progresso baseada na fase
+            let pctProg = (currentPhase / dbQuiz.length) * 100;
+            document.getElementById('p-bar').style.width = pctProg + "%";
+
+            updateTopStats();
+        }
+
+        function answer(userChoice) {
+            const qData = dbQuiz[currentPhase];
+            const btnT = document.getElementById('btn-t');
+            const btnF = document.getElementById('btn-f');
+            const feedCard = document.getElementById('feed-card');
+            const feedTitle = document.getElementById('feed-title');
+            const feedText = document.getElementById('feed-text');
+
+            btnT.disabled = true;
+            btnF.disabled = true;
+            totalAnswered++;
+
+            const isCorrect = (userChoice === qData.a);
+
+            if (isCorrect) {
+                score += 5; // 20 questões x 5 pontos cada = 100 pontos totais possíveis
+                correctAnswersCount++;
+                feedCard.className = "feedback-card correct-feed";
+                feedTitle.innerText = "✓ PARABÉNS, VOCÊ ACERTOU! (+5 pts)";
+                
+                // Realça visualmente o botão correto em verde
+                if (userChoice) btnT.classList.add('correct-blink');
+                else btnF.classList.add('correct-blink');
+            } else {
+                feedCard.className = "feedback-card wrong-feed";
+                feedTitle.innerText = "✕ RESPOSTA INCORRETA! (0 pts)";
+                
+                // Pisca o escolhido errado em vermelho e mostra o certo em verde
+                if (userChoice) {
+                    btnT.classList.add('incorrect-blink');
+                    btnF.classList.add('correct-blink');
+                } else {
+                    btnF.classList.add('incorrect-blink');
+                    btnT.classList.add('correct-blink');
+                }
+            }
+
+            feedText.innerText = qData.r;
+            feedCard.style.display = 'block';
+
+            // Altera texto do botão na última fase
+            const btnNext = document.getElementById('btn-next');
+            if (currentPhase === dbQuiz.length - 1) {
+                btnNext.innerText = "Concluir e Ver Pontuação";
+            } else {
+                btnNext.innerText = "Avançar para Próxima Fase";
+            }
+            btnNext.style.display = 'block';
+            
+            updateTopStats();
+        }
+
+        function updateTopStats() {
+            document.getElementById('score-lbl').innerText = `${score} / 100`;
+            
+            // Cálculo da porcentagem real de acertos
+            let accuracy = totalAnswered > 0 ? Math.round((correctAnswersCount / totalAnswered) * 100) : 0;
+            document.getElementById('percent-lbl').innerText = `${accuracy}%`;
+        }
+
+        function nextPhase() {
+            currentPhase++;
+            if (currentPhase < dbQuiz.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            document.getElementById('p-bar').style.width = "100%";
+            document.getElementById('game-view').style.display = 'none';
+            document.getElementById('end-view').style.display = 'block';
+
+            document.getElementById('final-score').innerText = score;
+            let finalAccuracy = Math.round((correctAnswersCount / dbQuiz.length) * 100);
+            document.getElementById('final-pct').innerText = `${finalAccuracy}%`;
+
+            let msg = "";
+            if (score === 100) {
+                msg = "Incrível! Conhecimento perfeito! Você alcançou os 100 pontos máximos gabaritando todas as 20 fases da Bíblia! 🏆📖";
+            } else if (score >= 70) {
+                msg = "Excelente desempenho! Grande parte da história bíblica está bem fixada em sua mente. Parabéns! ✨";
+            } else if (score >= 40) {
+                msg = "Bom começo! Você possui uma base, mas revisitar algumas leituras vai te ajudar a alcançar os 100 pontos da próxima vez. 🙏";
+            } else {
+                msg = "Não desanime! O estudo bíblico é constante. Use esse quiz como uma ferramenta de aprendizado e tente novamente! ❤️";
+            }
+            document.getElementById('end-msg').innerText = msg;
+        }
+
+        function resetGame() {
+            startGame();
+        }
+
+        // Início automático do app
+        startGame();
+    </script>
+</body>
+</html>
